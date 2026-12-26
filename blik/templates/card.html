@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set section = "today" %}
+{% block title %}Карточка · Блик{% endblock %}
+{% macro mark(name) %}{% if name in card.unsure %} <em>уточните</em>{% endif %}{% endmacro %}
+{% block body %}
+<h1>Карточка</h1>
+<p class="said">«{{ card.quote }}»</p>
+{% if card.error %}<p class="error">{{ card.error }}</p>{% endif %}
+<form method="post" class="fields">
+  <label>Вид{{ mark("type") }}
+    <select name="type">{% for kind, name in kind_names.items() %}<option value="{{ kind }}" {% if kind == card.type %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  <label>Суть{{ mark("title") }}<textarea name="title" rows="2" required maxlength="200">{{ card.title }}</textarea></label>
+  <label>Кто{{ mark("person") }}<input name="person" value="{{ card.person or '' }}" list="people" maxlength="100" autocomplete="off"></label>
+  <datalist id="people">{% for person in people %}<option value="{{ person.name }}">{% endfor %}</datalist>
+  <div class="row">
+    <label>Дата{{ mark("date") }}<input type="date" name="date" value="{{ card.date or '' }}"></label>
+    <label>Время{{ mark("time") }}<input type="time" name="time" value="{{ card.time or '' }}"></label>
+    <label>Минут<input type="number" name="duration_min" value="{{ card.duration_min or '' }}" min="5" max="1440" inputmode="numeric"></label>
+  </div>
+  <div class="actions">
+    <button class="main" name="action" value="confirm">Сохранить и подтвердить</button>
+    <button name="action" value="save">Только сохранить</button>
+  </div>
+</form>
+{% endblock %}

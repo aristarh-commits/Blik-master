@@ -1,0 +1,47 @@
+# Скопируйте в settings.toml и заполните. settings.toml в репозиторий не попадает.
+
+[app]
+# Случайная строка для подписи входа: python -c "import secrets; print(secrets.token_hex(32))"
+secret = ""
+database_url = "postgresql+psycopg://blik:blik@db/blik"
+data_dir = "/data"
+# true, когда сайт открывается по https
+https = true
+# Сколько дней хранить звук
+keep_audio_days = 90
+
+[speech]
+# gigaam — настоящее распознавание, demo — имитация
+engine = "gigaam"
+model = "ai-sage/GigaAM-v3"
+revision = "e2e_rnnt"
+
+[llm]
+# openai — сервер с моделью (vLLM, llama.cpp), demo — имитация
+engine = "openai"
+url = "http://10.0.0.2:8000/v1"
+model = "qwen"
+key = ""
+timeout = 120
+
+[bitrix]
+# webhook — настоящий Битрикс, demo — имитация
+engine = "webhook"
+domain = "example.bitrix24.ru"
+# Из адреса вебхука https://example.bitrix24.ru/rest/ЧИСЛО/КЛЮЧ/ берём ЧИСЛО/КЛЮЧ
+webhook = ""
+
+[calendar]
+# caldav — настоящий календарь, demo — имитация
+engine = "caldav"
+url = "https://caldav.yandex.ru"
+
+# По разделу на каждого пользователя. Имя раздела — латиницей, оно же нужно для выдачи ключа.
+[users.ivan]
+name = "Иван"
+timezone = "Europe/Moscow"
+bitrix_id = 1
+calendar_login = "ivan@example.ru"
+# Пароль приложения из Яндекс ID, не основной пароль
+calendar_password = ""
+calendar_name = "Блик"

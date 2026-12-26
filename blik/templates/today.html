@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_card.html" as cards with context %}
+{% set section = "today" %}
+{% block title %}Сегодня · Блик{% endblock %}
+{% block body %}
+<h1>Сегодня</h1>
+{% for note in busy %}
+<p class="progress"><a href="/notes/{{ note.id }}">Заметка, {{ moment(note.recorded_at) }}</a>:
+{% if note.state == NoteState.RECEIVED %}распознаём речь{% elif llm_down %}текст готов, ждёт разбора{% else %}разбираем{% endif %}</p>
+{% endfor %}
+{% for note in failed %}
+<p class="progress bad"><a href="/notes/{{ note.id }}">Заметка, {{ moment(note.recorded_at) }}</a>:
+{% if note.state == NoteState.SILENT %}ничего не расслышали{% else %}запись не прочиталась{% endif %}</p>
+{% endfor %}
+{% for card in waiting %}{{ cards.show(card, today, hints.get(card.id, ""), "заметка " ~ moment(card.note.recorded_at)) }}{% endfor %}
+{% if not waiting and not busy %}
+<p class="empty">Новых карточек нет. Скажите «Сири, заметка Блик» или запишите мысль ниже.</p>
+{% endif %}
+<form method="post" action="/notes" class="write">
+  <label for="text">Записать текстом</label>
+  <textarea id="text" name="text" rows="3" required maxlength="20000"></textarea>
+  <button class="main">Разобрать</button>
+</form>
+{% if done %}
+<h2>Готово за сутки</h2>
+{% for card in done %}{{ cards.show(card, today) }}{% endfor %}
+{% endif %}
+{% endblock %}

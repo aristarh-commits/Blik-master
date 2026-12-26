@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151918" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Блик">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<link rel="icon" href="/static/icon-180.png">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+<title>{% block title %}Блик{% endblock %}</title>
+</head>
+<body>
+{% if user %}
+<nav aria-label="Разделы">
+  <a href="/" {% if section == "today" %}aria-current="page"{% endif %}>Сегодня</a>
+  <a href="/notes" {% if section == "notes" %}aria-current="page"{% endif %}>Заметки</a>
+  <a href="/people" {% if section == "people" %}aria-current="page"{% endif %}>Люди</a>
+</nav>
+{% endif %}
+<main {% if refresh %}data-refresh{% endif %}>
+{% if user and demo_parts %}<p class="notice">Имитация: {{ demo_parts|join(", ") }}. Наружу ничего не уходит.</p>{% endif %}
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

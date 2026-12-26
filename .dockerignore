@@ -1,0 +1,8 @@
+.git
+data
+settings.toml
+.env
+eval/private
+tests
+**/__pycache__
+backups

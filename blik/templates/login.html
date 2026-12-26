@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Вход · Блик{% endblock %}
+{% block body %}
+<h1>Блик</h1>
+<form method="post" class="fields">
+  <label>Ваш ключ<input type="password" name="key" required autocomplete="current-password" autofocus></label>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <button class="main">Войти</button>
+</form>
+{% endblock %}

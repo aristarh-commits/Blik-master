@@ -1,0 +1,48 @@
+# Постоянный сервер: приём, распознавание, экраны, отправка.
+# Адрес сайта задаётся в файле .env: BLIK_DOMAIN=blik.example.ru
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: blik, POSTGRES_PASSWORD: blik, POSTGRES_DB: blik }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U blik"], interval: 5s, retries: 20 }
+
+  web:
+    build: .
+    restart: unless-stopped
+    volumes: ["data:/data", "./settings.toml:/etc/blik/settings.toml:ro"]
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=60)"]
+      interval: 60s
+      timeout: 70s
+      start_period: 20s
+      start_interval: 2s
+
+  # Обработчик должен быть ровно один
+  worker:
+    build: { context: ., args: { WITH_SPEECH: "1" } }
+    command: ["python", "-m", "blik", "worker"]
+    restart: unless-stopped
+    volumes: ["data:/data", "models:/models", "./settings.toml:/etc/blik/settings.toml:ro"]
+    depends_on: { web: { condition: service_healthy } }
+
+  # Сам получает и продлевает сертификат https
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { BLIK_DOMAIN: "${BLIK_DOMAIN:?укажите адрес сайта в .env}" }
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+
+  # Копия базы сразу после запуска и раз в сутки, хранятся последние 14
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { PGHOST: db, PGUSER: blik, PGPASSWORD: blik, PGDATABASE: blik }
+    volumes: ["./backups:/backups", "./deploy/backup.sh:/backup.sh:ro"]
+    entrypoint: ["sh", "/backup.sh"]
+    depends_on: { db: { condition: service_healthy } }
+
+volumes: { db: , data: , models: , caddy: }
