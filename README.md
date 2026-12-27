@@ -114,6 +114,8 @@ docker compose exec -T db pg_restore -U blik -d check < backups/ИМЯ_ФАЙЛ�
 
 ## Проверки
 
+GitHub сам запускает тесты и пробную сборку для сервера при каждой отправке кода: вкладка **Actions** или значок рядом с коммитом. То же вручную:
+
 ```bash
 pip install -e ".[dev]"
 ```
