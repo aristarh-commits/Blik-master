@@ -1,0 +1,11 @@
+settings.toml
+.env
+data/
+*.gguf
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# Настоящие записи и ответы к ним в репозиторий не кладём
+eval/private/
+backups/

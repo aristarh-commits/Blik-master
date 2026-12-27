@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% set section = "notes" %}
+{% block title %}Заметки · Блик{% endblock %}
+{% block body %}
+<h1>Заметки</h1>
+{% if not notes %}<p class="empty">Заметок пока нет.</p>{% endif %}
+<ul class="list">
+{% for note in notes %}
+{% set left = note.cards|selectattr("state", "equalto", CardState.WAITING)|list|length %}
+{% set bad = note.cards|selectattr("state", "equalto", CardState.ERROR)|list|length %}
+<li><a href="/notes/{{ note.id }}">
+  <span class="kind">{{ moment(note.recorded_at) }}{% if note.seconds %} · {{ note.seconds }} с{% endif %}</span>
+  <span class="line">{{ note.text or "Без текста" }}</span>
+  <span class="kind">{% if note.state == NoteState.RECEIVED %}Распознаём речь{% elif note.state == NoteState.TRANSCRIBED %}Ждёт разбора{% elif note.state == NoteState.SILENT %}Ничего не расслышали{% elif note.state == NoteState.FAILED %}Запись не прочиталась{% elif bad %}Есть ошибка отправки{% elif left %}Ждёт подтверждения: {{ left }}{% else %}Разобрана{% endif %}</span>
+</a></li>
+{% endfor %}
+</ul>
+{% endblock %}

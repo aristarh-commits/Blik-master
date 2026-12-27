@@ -1,0 +1,38 @@
+{% macro when(card, today) -%}
+{%- if card.date %}{{ human_date(card.date, today) }}{% endif -%}
+{%- if card.time %}{{ ", " if card.date else "" }}{{ card.time }}{% endif -%}
+{%- if card.duration_min %}, {{ card.duration_min }} {{ plural(card.duration_min, "минута", "минуты", "минут") }}{% endif -%}
+{%- endmacro %}
+
+{% macro show(card, today, hint="", from_note=None) %}
+{% set names = {"type": "вид", "title": "суть", "person": "человека", "date": "дату", "time": "время"} %}
+<article class="card {{ card.state }}">
+  <p class="kind">{{ kind_names[card.type] }}{% if from_note %} · <a href="/notes/{{ card.note_id }}">{{ from_note }}</a>{% endif %}</p>
+  <h3>{{ card.title }}</h3>
+  {% set moment = when(card, today) %}
+  {% if card.person or moment %}<p class="facts">{{ card.person or "" }}{% if card.person and moment %} · {% endif %}{{ moment }}</p>{% endif %}
+  {% if card.unsure and card.state in (CardState.WAITING, CardState.ERROR) %}
+  <p class="doubt">Уточните {% for name in card.unsure %}{{ names[name] }}{{ ", " if not loop.last }}{% endfor %}</p>
+  {% endif %}
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+  {% if card.quote != card.title %}<p class="quote">«{{ card.quote }}»</p>{% endif %}
+  {% if card.state == CardState.ERROR %}<p class="error">{{ card.error }}</p>{% endif %}
+  {% if card.state in (CardState.WAITING, CardState.ERROR) %}
+  <div class="actions">
+    {% if card.type == "meeting" and not (card.date and card.time) %}
+    <a class="button main" href="/cards/{{ card.id }}">Указать время</a>
+    {% else %}
+    <form method="post" action="/cards/{{ card.id }}/confirm"><button class="main">{% if card.state == CardState.ERROR %}Повторить{% elif card.type in ("task", "meeting") %}Подтвердить{% else %}Сохранить{% endif %}</button></form>
+    <a class="button" href="/cards/{{ card.id }}">Исправить</a>
+    {% endif %}
+    <form method="post" action="/cards/{{ card.id }}/reject"><button>Отклонить</button></form>
+  </div>
+  {% elif card.state == CardState.SENDING %}
+  <p class="status">{% if card.error %}{{ card.error }}, пробуем ещё раз{% else %}Отправляется{% endif %}</p>
+  {% elif card.state == CardState.DONE %}
+  <p class="status done">{% if card.external_url %}<a href="{{ card.external_url }}" target="_blank" rel="noopener">Открыть в Битриксе</a>{% elif card.type == "task" %}Задача создана{% elif card.type == "meeting" %}В календаре{% else %}Сохранено{% endif %}</p>
+  {% elif card.state == CardState.REJECTED %}
+  <div class="actions"><p class="status">Отклонено</p><form method="post" action="/cards/{{ card.id }}/restore"><button>Вернуть</button></form></div>
+  {% endif %}
+</article>
+{% endmacro %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set section = "people" %}
+{% block title %}Люди · Блик{% endblock %}
+{% macro form(person=None) %}
+<form method="post" action="/people" class="fields">
+  <input type="hidden" name="person_id" value="{{ person.id if person else '' }}">
+  <label>Имя<input name="name" value="{{ person.name if person else '' }}" required maxlength="100" placeholder="Марина"></label>
+  <label>Как ещё называют, через запятую<input name="aliases" value="{{ person.aliases if person else '' }}" maxlength="500" placeholder="Марина Петровна, бухгалтер"></label>
+  <label>Сотрудник Битрикса
+    {% if staff %}<select name="bitrix_id"><option value="">Не выбран</option>
+    {% if person and person.bitrix_id and person.bitrix_id not in names %}<option value="{{ person.bitrix_id }}" selected>Номер {{ person.bitrix_id }}</option>{% endif %}
+    {% for number, name in staff %}<option value="{{ number }}" {% if person and person.bitrix_id == number %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    {% else %}<input name="bitrix_id" value="{{ person.bitrix_id or '' if person else '' }}" inputmode="numeric" pattern="[0-9]*" placeholder="Номер сотрудника">{% endif %}</label>
+  <button class="main">{{ "Сохранить" if person else "Добавить" }}</button>
+</form>
+{% endmacro %}
+{% block body %}
+<h1>Люди</h1>
+<p>По этому списку Блик понимает, кому поставить задачу.</p>
+{% if staff_error %}<p class="error">Список сотрудников не загрузился: {{ staff_error }}</p>{% endif %}
+{% for person in people %}
+<details class="person">
+  <summary><b>{{ person.name }}</b>{% if person.aliases %} · {{ person.aliases }}{% endif %}
+    <span class="kind">{% if person.bitrix_id %}{{ names.get(person.bitrix_id, "сотрудник № " ~ person.bitrix_id) }}{% else %}нет в Битриксе{% endif %}</span></summary>
+  {{ form(person) }}
+  <form method="post" action="/people/{{ person.id }}/delete"><button class="danger">Убрать из списка</button></form>
+</details>
+{% endfor %}
+<details class="person" {% if not people %}open{% endif %}><summary>Добавить человека</summary>{{ form() }}</details>
+<h2>За две недели</h2>
+<dl>
+  <div><dt>Заметок</dt><dd>{{ stats.notes }}</dd></div>
+  <div><dt>Не прочитано</dt><dd>{{ stats.lost }}</dd></div>
+  <div><dt>Карточек подтверждено</dt><dd>{{ stats.confirmed }}</dd></div>
+  <div><dt>Из них без правок</dt><dd>{{ stats.untouched }}</dd></div>
+  <div><dt>Отклонено</dt><dd>{{ stats.rejected }}</dd></div>
+</dl>
+<h2>Настройки</h2>
+<p>Вы вошли как {{ user.settings.name }}. Часовой пояс {{ user.settings.timezone }}. Звук хранится {{ keep_days }} {{ plural(keep_days, "день", "дня", "дней") }}, текст — пока вы его не удалите.</p>
+<form method="post" action="/logout"><button>Выйти</button></form>
+{% endblock %}
